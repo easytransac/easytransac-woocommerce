@@ -1,23 +1,19 @@
 {
-  "name": "easytransac/woocommerce-plugin",
-  "description": "WooCommerce plugin for EasyTransac payment gateway",
-  "type": "wordpress-plugin",
-  "require": {
-    "easytransac/easytransac-sdk-php": "*"
-  },
-  "autoload": {
-    "psr-4": {
-      "EasyTransacWoo\\": "includes/"
-    }
-  },
-  "config": {
-    "optimize-autoloader": true
-  },
-  "license": "MIT",
-  "authors": [
-    {
-      "name": "EasyTransac",
-      "homepage": "https://www.easytransac.com"
-    }
-  ]
+    "name": "easytransac/woocommerce",
+    "description": "EasyTransac payment gateway for WooCommerce",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=7.4",
+        "easytransac/commerce-core": "*",
+        "easytransac/easytransac-sdk-php": "^2.4.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.6"
+    },
+    "autoload": {
+        "psr-4": {"EasyTransac\\WooCommerce\\": "src/"}
+    },
+    "repositories": [{"type": "path", "url": "../core", "options": {"symlink": false}}],
+    "config": {"platform": {"php": "7.4.33"}, "optimize-autoloader": true, "sort-packages": true}
 }

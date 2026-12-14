@@ -1,0 +1,23 @@
+<?php
+
+namespace EasyTransac\WooCommerce\Gateway;
+
+use EasyTransac\Commerce\Order\PaymentRequest;
+use EasyTransac\WooCommerce\Settings;
+
+final class SepaGateway extends AbstractGateway
+{
+    public function __construct()
+    {
+        $this->id = Settings::SEPA;
+        $this->operationType = PaymentRequest::SEPA;
+        $this->method_title = __('EasyTransac SEPA Direct Debit', 'easytransac');
+        $this->method_description = __('SEPA Direct Debit on the EasyTransac payment page. The order stays on hold until the debit is collected.', 'easytransac');
+        parent::__construct();
+    }
+
+    protected function defaultTitle(): string
+    {
+        return __('SEPA Direct Debit', 'easytransac');
+    }
+}
