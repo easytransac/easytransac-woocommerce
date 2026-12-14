@@ -1,0 +1,32 @@
+{
+    "name": "easytransac/easytransac-sdk-php",
+    "description": "Easytransac payment gateway PHP SDK",
+    "keywords": [
+        "easytransac",
+        "payment",
+        "gateway",
+        "sdk",
+        "api",
+        "php"
+    ],
+    "license": "MIT",
+    "type": "library",
+    "require": {
+        "php": ">=7.4"
+    },
+    "authors": [
+        {
+            "name": "Easytransac"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "EasyTransac\\": "sdk/EasyTransac/"
+        }
+    },
+    "require-dev": {
+        "squizlabs/php_codesniffer": "^3.7",
+        "phpunit/phpunit": "^9.6"
+    }
+}
+

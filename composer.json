@@ -1,0 +1,23 @@
+{
+  "name": "easytransac/woocommerce-plugin",
+  "description": "WooCommerce plugin for EasyTransac payment gateway",
+  "type": "wordpress-plugin",
+  "require": {
+    "easytransac/easytransac-sdk-php": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "EasyTransacWoo\\": "includes/"
+    }
+  },
+  "config": {
+    "optimize-autoloader": true
+  },
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "EasyTransac",
+      "homepage": "https://www.easytransac.com"
+    }
+  ]
+}
