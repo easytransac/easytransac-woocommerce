@@ -129,6 +129,9 @@ abstract class AbstractGateway extends WC_Payment_Gateway
 
     public function paymentRequest(WC_Order $order): PaymentRequest
     {
+        if (strtoupper($order->get_currency()) !== strtoupper(Plugin::accountCurrency())) {
+            throw new InvalidArgumentException(__('This payment method is not available for the currency of this order.', 'easytransac'));
+        }
         $plan = Subscriptions::planFor($order);
         $amount = Money::toCents($order->get_total());
         $recurring = $plan->isSingle() ? $amount : Subscriptions::recurringCents($order);

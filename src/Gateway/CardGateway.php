@@ -8,6 +8,7 @@ use EasyTransac\Commerce\Order\EventProcessor;
 use EasyTransac\Commerce\Order\PaymentRequest;
 use EasyTransac\WooCommerce\OrderStore;
 use EasyTransac\WooCommerce\Plugin;
+use InvalidArgumentException;
 use EasyTransac\WooCommerce\Settings;
 use WC_Order;
 
@@ -237,7 +238,14 @@ final class CardGateway extends AbstractGateway
         }
 
         // Signed server-to-server response: a trusted state of the transaction.
-        $decision = (new EventProcessor(Plugin::orderStore()))->process(Event::fromArray($result->data), $gateway);
+        try {
+            $decision = (new EventProcessor(Plugin::orderStore()))->process(Event::fromArray($result->data), $gateway);
+        } catch (\RuntimeException $e) {
+            // The notification of this payment is being processed: the order page shows the outcome.
+            WC()->cart && WC()->cart->empty_cart();
+
+            return ['result' => 'success', 'redirect' => $this->get_return_url($order)];
+        }
         $order = wc_get_order($order->get_id());
         if ($order && $order->is_paid()) {
             WC()->cart && WC()->cart->empty_cart();
@@ -258,7 +266,13 @@ final class CardGateway extends AbstractGateway
             return;
         }
 
-        $request = $this->paymentRequest($order);
+        try {
+            $request = $this->paymentRequest($order);
+        } catch (InvalidArgumentException $e) {
+            wc_print_notice($e->getMessage(), 'error');
+
+            return;
+        }
         $request->userAgent = null;
         $providers = array_values(array_merge(['card'], array_intersect((array) $this->get_option('wallets', []), ['applepay', 'googlepay'])));
         $result = Settings::gateway($this->id)->createDropinSession($request, $providers);

@@ -38,7 +38,13 @@ final class OrderStore implements Store
             return null;
         }
 
-        return in_array($order->get_payment_method(), array_keys(Settings::KEY_NAMES), true) ? $order : null;
+        // An order whose payment started here and was then paid another way is still found: a late payment is flagged.
+        return self::isOurs($order) || (int) $order->get_meta(self::META_EXPECTED) > 0 ? $order : null;
+    }
+
+    public static function isOurs(WC_Order $order): bool
+    {
+        return in_array($order->get_payment_method(), array_keys(Settings::KEY_NAMES), true);
     }
 
     public function find(string $reference): ?OrderView
@@ -51,7 +57,7 @@ final class OrderStore implements Store
         $expected = (int) $order->get_meta(self::META_EXPECTED);
         $view = new OrderView(
             $reference,
-            self::state($order),
+            self::isOurs($order) ? self::state($order) : OrderState::PAID,
             $expected > 0 ? $expected : Money::toCents($order->get_total()),
             $order->get_currency(),
             self::tid($order)
@@ -201,6 +207,8 @@ final class OrderStore implements Store
 
     private function lockName(string $reference): string
     {
-        return substr('easytransac_wc_' . get_current_blog_id() . '_' . $reference, 0, 64);
+        global $wpdb;
+
+        return 'et_' . md5(DB_NAME . $wpdb->prefix . get_current_blog_id() . '_' . $reference);
     }
 }

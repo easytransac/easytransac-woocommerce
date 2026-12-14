@@ -30,7 +30,7 @@
                 }
             });
             dropin.on('error', function () {
-                window.location.reload();
+                container.insertAdjacentText('beforeend', config.error);
             });
         })
         .catch(fail);

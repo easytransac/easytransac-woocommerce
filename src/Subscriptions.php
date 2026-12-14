@@ -34,7 +34,8 @@ final class Subscriptions
         if (!self::active()) {
             return;
         }
-        foreach (['cancelled', 'pending-cancel', 'expired'] as $status) {
+        // Not on pending-cancel: the customer can still reactivate, and the rebill cannot be restarted.
+        foreach (['cancelled', 'expired'] as $status) {
             add_action('woocommerce_subscription_status_' . $status, [$this, 'stop']);
         }
     }
@@ -142,11 +143,15 @@ final class Subscriptions
         $renewal->update_meta_data(OrderStore::META_TID, $event->tid);
         if ($decision->action === Decision::RECURRING_PAID) {
             if ($decision->amountCents !== Money::toCents($renewal->get_total())) {
-                $renewal->add_order_note(sprintf(
-                    __('EasyTransac charged %1$s, the renewal order total is %2$s.', 'easytransac'),
+                $renewal->update_meta_data(OrderStore::META_REVIEW, sprintf('Charged %s, renewal total %s', Money::toDecimal((int) $decision->amountCents), $renewal->get_total()));
+                $renewal->save();
+                $renewal->update_status('on-hold', sprintf(
+                    __('EasyTransac charged %1$s, the renewal order total is %2$s: check the subscription before shipping.', 'easytransac'),
                     Money::toDecimal((int) $decision->amountCents),
                     $renewal->get_total()
                 ));
+
+                return;
             }
             $renewal->save();
             $renewal->payment_complete($event->tid);
@@ -167,12 +172,12 @@ final class Subscriptions
         if ($subscription->get_meta(self::META_STOPPED)) {
             return;
         }
+        // Only a transaction known to carry the rebill is cancelled: cancelling a plain capture would void the payment.
         $tid = (string) $subscription->get_meta(self::META_PARENT_TID);
-        $parent = $subscription->get_parent();
-        if ($tid === '' && $parent) {
-            $tid = (string) OrderStore::tid($parent);
-        }
         if ($tid === '') {
+            $subscription->add_order_note(__('No EasyTransac recurring payment is known for this subscription: check the EasyTransac dashboard.', 'easytransac'));
+            $subscription->save();
+
             return;
         }
 

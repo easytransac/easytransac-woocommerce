@@ -12,7 +12,7 @@
             "dist": {
                 "type": "path",
                 "url": "../core",
-                "reference": "5e128885e337d7a32a186fb5f6901dae496fb444"
+                "reference": "032a92e53c0f97aae7898567965694d62b52c2da"
             },
             "require": {
                 "easytransac/easytransac-sdk-php": "^2.4.0",

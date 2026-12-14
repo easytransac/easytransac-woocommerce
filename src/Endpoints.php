@@ -28,7 +28,7 @@ final class Endpoints
             $this->respond(403, 'Invalid signature');
         }
 
-        $log->debug('Notification', $event->raw);
+        $log->debug('Notification', ['Tid' => $event->tid, 'OrderId' => $event->orderReference, 'Status' => $event->status, 'Type' => $event->type, 'Amount' => $event->amountCents]);
         try {
             $decision = (new EventProcessor(Plugin::orderStore()))->process($event, Settings::gatewayForKeyName((string) $event->keyName));
         } catch (RuntimeException $e) {
