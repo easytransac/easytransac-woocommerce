@@ -1,161 +1,73 @@
-=== EasyTransac pour WooCommerce ===
-Contributors: EasyTransac
-Tags: payment,checkout,payment pro,encaissement,moyen de paiement,paiement,bezahlsystem,purchase,online payment,easytransac
-Requires at least: 4.1
-Tested up to: 5.5
-Requires PHP: 7.0
-Stable tag: 2.54
+=== EasyTransac for WooCommerce ===
+Contributors: easytransac
+Tags: payment, credit card, sepa, apple pay, google pay
+Requires at least: 6.2
+Tested up to: 7.2
+Requires PHP: 7.4
+WC requires at least: 7.6
+WC tested up to: 11.3
+Stable tag: 4.0.0
 License: GPLv2 or later
-License URI: http://www.gnu.org/licenses/gpl-2.0.html
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-EasyTransac payment gateway for WooCommerce.
+Accept card, Apple Pay, Google Pay, SEPA Direct Debit and Pay by Bank payments with EasyTransac.
 
 == Description ==
-= Introduction =
 
-Notre module EasyTransac pour WooCommerce vous permet d'encaisser simplement les paiements CB sur votre site Wordpress.
+* Card payments on the EasyTransac payment page, or in the Drop-in embedded in your checkout with Apple Pay and Google Pay
+* Saved cards for logged-in customers (the card security code is asked again)
+* SEPA Direct Debit and Pay by Bank
+* WooCommerce Subscriptions: EasyTransac collects the recurring payments and each one creates a renewal order
+* Full and partial refunds from the order screen
+* Classic checkout and checkout blocks, High-Performance Order Storage
 
- * EasyTransac accepte les paiement en EURO uniquement (Visa et Mastercard)
- * EasyTransac propose des taux bas pour des paiement sécurisés sur votre site E-commerce
+Orders are confirmed by the EasyTransac notification, whose signature is checked, or by a server-to-server status request when the customer comes back. Data sent by the browser is never trusted to mark an order paid.
 
- ------------------------------------------------------
+== External services ==
 
-Easy payment solution for your Wordpress WooCommerce website:
+This plugin connects to the EasyTransac payment service, operated by EASYTRANSAC SAS, to take payments. Nothing is sent before the customer chooses an EasyTransac payment method at checkout.
 
- * Accept VISA and Mastercard payments in EURO only
- * EasyTransac provides turnkey secure payment at very low charge rates
+* When an order is paid, the plugin sends the order reference, amount and currency, and the customer's name, email, phone, billing address, IP address and browser user agent to the EasyTransac API (https://www.easytransac.com/api) to create the payment, then reads the payment status back. Refunds and stops of recurring payments made from WooCommerce are sent to the same API.
+* With the embedded card form (Drop-in), the checkout page loads the EasyTransac Drop-in script from easytransac.com; card data is entered in this form and sent to EasyTransac only.
+* EasyTransac sends payment notifications to your shop.
 
+Terms of use: https://www.easytransac.com/conformite/conditions-generales-dutilisation
+Privacy policy: https://www.easytransac.com/conformite/politique-de-confidentialite
 
 == Installation ==
-== Installation ==
 
-1. Installez le module WooCommerce si vous ne l'avez pas déjà et activez-le sur votre site Wordpress.
-2. Installez et activez ensuite notre module EasyTransac pour WooCommerce.
-3. Créez un compte sur https://www.easytransac.com et rendez vous dans la partie E-Commerce dans laquelle vous pourrez créer une Application.
-Depuis la page de création de l'Application, vous pouvez choisir le nom de l'application qui vous permettra de filtrer vos futures transactions.
-4. Copiez-collez la clé d'API depuis la page de l'application sur EasyTransac dans la configuration du module EasyTransac pour WooCommerce.
-5. Le type d'application Test (ou Démo) signifie que les paiements ne sont pas réels, le type Live (ou Réel) indique que les paiements sont réellement effectués en banque.
-6. Veuillez saisir l'adresse IP de votre serveur dans le cadre des adresses IP autorisées.
-Pour le lien de notification, saisissez l'adresse de votre site internet, suivie de: /wc-api/easytransac. Exemple: http://www.mon-site.com/wc-api/easytransac
+1. Install and activate the plugin, then go to WooCommerce > Settings > Payments.
+2. Open "EasyTransac card", paste the API key of your EasyTransac application and choose the environment.
+3. In your EasyTransac dashboard (E-commerce > Applications), set the notification URL shown under the API key field.
+4. Repeat for SEPA Direct Debit and Pay by Bank if you use them: each method has its own EasyTransac application and API key.
 
+The payment methods are offered only when the shop currency is the currency of your EasyTransac account (EUR by default).
 
-------------------------------------------------------
+== Frequently Asked Questions ==
 
-1. Ensure that you have the WooCommerce plugin enabled on your Wordpress site.
-2. Install our plugin EasyTransac for WooCommerce afterwards.
-3. Create an account on https://www.easytransac.com, then log in and go to the E-commerce Applications menu in order to create an application to be linked with your Wordpress site.
-On the application creation page, enter a name for your app that will allow you to filter your transactions by usage.
-4. Copy the API key from the application page to our plugin's configuration page.
-5. You can chose the application type: 'Test' meaning that payments aren't real, whereas Live is for production use.
-6. Please enter the IP address of your server hosting your Wordpress website in the allowed IP addresses section.
-For the notification link, please enter your website's link followed by '/wc-api/easytransac'. Example: http://yoursite.com/wc-api/easytransac
+= Where are the logs? =
 
+In WooCommerce > Status > Logs, source "easytransac". Enable "Debug log" to log the API exchanges; card data, IBANs and keys are masked.
+
+= The server cannot verify the EasyTransac certificate =
+
+Some hosts have an outdated certificate store. Download a CA bundle (for example cacert.pem from curl.se) and set its path in "CA certificates file".
 
 == Changelog ==
 
-= 2.54 =
-* EasyTransac SDK v1.2.0 update.
+= 4.0.0 =
+* Rewritten payment processing: orders are confirmed only by the signed notification or a server-to-server status check, with amount, currency and duplicate checks.
+* A paid order no longer goes back to pending or failed on a late notification; a second payment on the same order is put on hold for review.
+* Saved cards: the card security code is asked, and saved cards are attached to an account only when the payment email is the account email. Cards saved with version 3 must be saved again.
+* Sandbox mode applies to every payment method.
+* Logs moved to WooCommerce logs, with sensitive data masked.
+* WooCommerce Subscriptions: renewals created from the EasyTransac recurring payments; cancelling a subscription stops the recurring payments.
+* Requires PHP 7.4 or later, tested up to PHP 8.5.
 
-= 2.53 =
-* WooCommerce subscription: Minimum initial payment of 20%.
+= 3.1.0 =
+* Drop-in, Apple Pay and Google Pay, checkout blocks.
 
-= 2.52 =
-* EU VAT assistant vat number support.
+== Upgrade Notice ==
 
-= 2.51 =
-* Test up to hint for Wordpress 5.5.
-
-= 2.50 =
-* WooCommerce subscription recurring percent discount.
-
-= 2.40 =
-* WooCommerce subscription taxes included.
-
-= 2.30 =
-* WooCommerce subscription without signup fees.
-* Bank transfer notification added.
-
-= 2.20 =
-* Status update on payment retry with in progress status locked
-
-= 2.12 =
-* Disable stock level reduce options
-* Settings quick link
-* E-mail notification option for order id and paid amount mismatch
-
-= 2.11 =
-* WooCommerce Subscription update
-
-= 2.10 =
-* EasyTransac SDK v1.1.2
-
-= 2.9 =
-* Oneclick display
-
-= 2.8 =
-* English-French translations
-* Updated EasyTransac SDK to 1.0.14
-* Reworded OneClick texts 
-
-= 2.7 =
-* English-French translations
-
-= 2.6 =
-* Telephone number validation
-
-= 2.5 =
-* New subscriptions possibilities
-* New refunds possibilities
-* EasyTransac SDK update to v1.0.11
-* Other than unix environment support
-* Notification wordpress magic quotes bugfix
-
-= 2.4 =
-* New debug mode for problem troubleshooting.
-
-= 2.3 =
-* EasyTransac SDK update to v1.0.10
-
-= 2.2 =
-* WooCommerce v3 compatibility.
-* HTTP notification issue fix for HTTP only websites.
-
-= 2.1 =
-* OneClick can be disabled.
-
-= 2.0 =
-* Easytransac SDK integration. New requirement : PHP >= 5.5.
-
-= 1.9 =
-* Language of payment page is set.
-
-= 1.8 =
-* OneClick payments.
-
-= 1.7 =
-* cURL fallback.
-* Notification URL helper on settings page.
-
-= 1.6 =
-* New logo.
-
-= 1.5 =
-* TLSv1.1 Fallback instead of TLSv1 which is not working correctly on certain systems.
-
-= 1.4 =
-* Non-HTTPS websites hotfix.
-
-= 1.3 =
-* Cancel button redirects back to the cart.
-* The cart is only emptied when the payment is completed.
-* Refund support removed: EasyTransac API doesn\'t support partial refund nor WooCommerce supports full refund only. Refund can still be done via the EasyTransac back office.
-
-= 1.2 =
-* Support for non-HTTPS websites.
-* Adds system requirements checks.
-
-= 1.1 =
-* French translations.
-
-= 1.0 =
-* WooCommerce Payment Gateway.
+= 4.0.0 =
+Security and reliability update. Your settings are kept. Customers have to save their card again.

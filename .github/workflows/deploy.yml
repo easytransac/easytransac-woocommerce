@@ -1,0 +1,30 @@
+# Publishes the plugin to wordpress.org (SVN) when a version tag is pushed, e.g. 4.0.0.
+# Repository secrets: SVN_USERNAME and SVN_PASSWORD of the wordpress.org account that commits to the plugin.
+name: Deploy to wordpress.org
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          coverage: none
+      - name: Check that the tag matches the plugin version
+        run: |
+          grep -q "^ \* Version: ${GITHUB_REF_NAME}$" easytransac-woocommerce.php
+          grep -q "^Stable tag: ${GITHUB_REF_NAME}$" readme.txt
+      - run: composer install --no-dev --no-interaction --no-progress --optimize-autoloader
+      - uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: easytransac
