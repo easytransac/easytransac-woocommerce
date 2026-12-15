@@ -23,6 +23,17 @@ Accept card, Apple Pay, Google Pay, SEPA Direct Debit and Pay by Bank payments w
 
 Orders are confirmed by the EasyTransac notification, whose signature is checked, or by a server-to-server status request when the customer comes back. Data sent by the browser is never trusted to mark an order paid.
 
+== External services ==
+
+This plugin connects to the EasyTransac payment service, operated by EASYTRANSAC SAS, to take payments. Nothing is sent before the customer chooses an EasyTransac payment method at checkout.
+
+* When an order is paid, the plugin sends the order reference, amount and currency, and the customer's name, email, phone, billing address, IP address and browser user agent to the EasyTransac API (https://www.easytransac.com/api) to create the payment, then reads the payment status back. Refunds and stops of recurring payments made from WooCommerce are sent to the same API.
+* With the embedded card form (Drop-in), the checkout page loads the EasyTransac Drop-in script from easytransac.com; card data is entered in this form and sent to EasyTransac only.
+* EasyTransac sends payment notifications to your shop.
+
+Terms of use: https://www.easytransac.com/conformite/conditions-generales-dutilisation
+Privacy policy: https://www.easytransac.com/conformite/politique-de-confidentialite
+
 == Installation ==
 
 1. Install and activate the plugin, then go to WooCommerce > Settings > Payments.
