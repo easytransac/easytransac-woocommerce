@@ -53,6 +53,7 @@ final class PaymentMethod extends AbstractPaymentMethodType
         $data = [
             'title' => $this->gateway ? $this->gateway->get_title() : '',
             'description' => $this->gateway ? $this->gateway->get_description() : '',
+            'icon' => $this->gateway ? (string) $this->gateway->icon : '',
             'supports' => $this->gateway ? array_values(array_filter($this->gateway->supports, [$this->gateway, 'supports'])) : [],
             'savedCards' => [],
         ];

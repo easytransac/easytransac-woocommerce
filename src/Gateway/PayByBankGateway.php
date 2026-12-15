@@ -13,7 +13,13 @@ final class PayByBankGateway extends AbstractGateway
         $this->operationType = PaymentRequest::PAY_BY_BANK;
         $this->method_title = __('EasyTransac Pay by Bank', 'easytransac');
         $this->method_description = __('Bank transfer initiated from the customer bank (open banking) on the EasyTransac payment page.', 'easytransac');
+        $this->icon = plugins_url('assets/img/bank.svg', EASYTRANSAC_FILE);
         parent::__construct();
+    }
+
+    protected function defaultDescription(): string
+    {
+        return __('Pay directly from your bank account, without a card.', 'easytransac');
     }
 
     protected function defaultTitle(): string

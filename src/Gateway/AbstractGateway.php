@@ -31,13 +31,16 @@ abstract class AbstractGateway extends WC_Payment_Gateway
         $this->init_form_fields();
         $this->init_settings();
         $this->title = (string) $this->get_option('title');
-        $this->description = (string) $this->get_option('description');
+        // An empty description falls back to the default text shown to customers.
+        $this->description = (string) $this->get_option('description') ?: $this->defaultDescription();
         $this->enabled = $this->get_option('enabled', 'no');
 
         add_action('woocommerce_update_options_payment_gateways_' . $this->id, [$this, 'process_admin_options']);
     }
 
     abstract protected function defaultTitle(): string;
+
+    abstract protected function defaultDescription(): string;
 
     public function init_form_fields()
     {
@@ -58,6 +61,8 @@ abstract class AbstractGateway extends WC_Payment_Gateway
                 'title' => __('Description', 'easytransac'),
                 'type' => 'textarea',
                 'default' => '',
+                'placeholder' => $this->defaultDescription(),
+                'desc_tip' => __('Shown to customers under the payment method. Leave empty for the default text.', 'easytransac'),
             ],
             'api_key' => [
                 'title' => __('API key', 'easytransac'),

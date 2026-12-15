@@ -30,6 +30,11 @@ final class CardGateway extends AbstractGateway
         add_action('woocommerce_receipt_' . $this->id, [$this, 'receiptPage']);
     }
 
+    protected function defaultDescription(): string
+    {
+        return __('You will pay securely on the EasyTransac page. 3-D Secure authentication may be requested by your bank.', 'easytransac');
+    }
+
     protected function defaultTitle(): string
     {
         return __('Credit card', 'easytransac');

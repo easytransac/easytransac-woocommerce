@@ -70,7 +70,8 @@
 
         registry.registerPaymentMethod({
             name: name,
-            label: el('span', null, title),
+            label: el('span', { style: { display: 'inline-flex', alignItems: 'center', gap: '8px' } },
+                data.icon ? el('img', { src: data.icon, alt: '', width: 38, height: 24 }) : null, title),
             ariaLabel: title,
             content: el(Content),
             edit: el(Content),
