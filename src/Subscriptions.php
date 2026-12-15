@@ -34,8 +34,9 @@ final class Subscriptions
         if (!self::active()) {
             return;
         }
-        // Not on pending-cancel: the customer can still reactivate, and the rebill cannot be restarted.
-        foreach (['cancelled', 'expired'] as $status) {
+        // Also on pending-cancel, as version 3 did: the next EasyTransac charge may come before WooCommerce ends the
+        // subscription. A reactivated subscription is then renewed by manual payment.
+        foreach (['pending-cancel', 'cancelled', 'expired'] as $status) {
             add_action('woocommerce_subscription_status_' . $status, [$this, 'stop']);
         }
     }
@@ -174,6 +175,11 @@ final class Subscriptions
         }
         // Only a transaction known to carry the rebill is cancelled: cancelling a plain capture would void the payment.
         $tid = (string) $subscription->get_meta(self::META_PARENT_TID);
+        $parent = $subscription->get_parent();
+        if ($tid === '' && $parent instanceof \WC_Order && (string) $parent->get_meta(OrderStore::META_TID) === '') {
+            // Subscription started with version 3: its rebill was carried by the first payment.
+            $tid = (string) $parent->get_meta(OrderStore::LEGACY_META_TID);
+        }
         if ($tid === '') {
             $subscription->add_order_note(__('No EasyTransac recurring payment is known for this subscription: check the EasyTransac dashboard.', 'easytransac'));
             $subscription->save();

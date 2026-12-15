@@ -205,7 +205,7 @@ final class CardGateway extends AbstractGateway
     protected function startPayment(WC_Order $order, PaymentRequest $request): array
     {
         $gateway = Settings::gateway($this->id);
-        if ($this->oneClickEnabled()) {
+        if ($this->oneClickEnabled() && self::ownsBillingEmail($order)) {
             $request->clientId = (string) get_user_meta(get_current_user_id(), Plugin::USER_CLIENT_ID, true) ?: null;
             $request->saveCard = true;
         }
@@ -220,6 +220,17 @@ final class CardGateway extends AbstractGateway
         }
 
         return $this->redirectToPage($order, $gateway->createPaymentPage($request));
+    }
+
+    /**
+     * The API matches its customers by email: cards are saved and listed only when the billing email is the account's
+     * own, otherwise a payment with someone else's email would hand this account that person's ClientId.
+     */
+    private static function ownsBillingEmail(WC_Order $order): bool
+    {
+        $user = get_userdata(get_current_user_id());
+
+        return $user && $user->user_email !== '' && strcasecmp(trim((string) $user->user_email), trim((string) $order->get_billing_email())) === 0;
     }
 
     private function payWithSavedCard(WC_Order $order, PaymentRequest $request, string $alias): array

@@ -34,6 +34,8 @@ final class Migration
 
                 return is_array($options) ? ($options[$key] ?? '') : '';
             };
+            // Version 3 offered a method only if the form was enabled as a whole and the method too.
+            $master = $yes($legacy['enabled'] ?? 'no') === 'yes';
             $dropin = ($legacy['card_integration'] ?? 'redirect') === 'dropin';
             $wallets = [];
             if ($yes($legacy['apple_pay'] ?? 'no') === 'yes') {
@@ -44,7 +46,7 @@ final class Migration
             }
 
             update_option('woocommerce_' . Settings::CARD . '_settings', [
-                'enabled' => $yes($legacy['enable_card'] ?? ($legacy['enabled'] ?? 'no')),
+                'enabled' => $master && $yes($legacy['enable_card'] ?? 'yes') === 'yes' ? 'yes' : 'no',
                 'title' => (string) (($legacy['title_card'] ?? '') ?: __('Credit card', 'easytransac')),
                 'description' => '',
                 'api_key' => trim((string) (($legacy['api_key_card'] ?? '') ?: $old(Settings::CARD, 'api_key'))),
@@ -53,7 +55,7 @@ final class Migration
                 'one_click' => $yes($legacy['oneclick_card'] ?? 'no'),
                 // Version 3 only applied the environment to the Drop-in: the hosted page always used production.
                 'environment' => $dropin && ($legacy['card_environment'] ?? '') === 'sandbox' ? 'sandbox' : 'production',
-                'account_currency' => 'EUR',
+                'account_currency' => function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : 'EUR',
                 'order_prefix' => '',
                 'trust_proxy' => 'no',
                 'ca_bundle' => '',
@@ -61,7 +63,7 @@ final class Migration
             ]);
             foreach ([Settings::SEPA => 'sepa', Settings::PAY_BY_BANK => 'pbb'] as $gatewayId => $suffix) {
                 update_option('woocommerce_' . $gatewayId . '_settings', [
-                    'enabled' => $yes($legacy['enable_' . $suffix] ?? 'no'),
+                    'enabled' => $master && $yes($legacy['enable_' . $suffix] ?? 'yes') === 'yes' ? 'yes' : 'no',
                     'title' => (string) (($legacy['title_' . $suffix] ?? '') ?: $old($gatewayId, 'title')),
                     'description' => '',
                     'api_key' => trim((string) (($legacy['api_key_' . $suffix] ?? '') ?: $old($gatewayId, 'api_key'))),
